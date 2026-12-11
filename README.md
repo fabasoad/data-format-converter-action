@@ -34,15 +34,24 @@ The following tools have to be installed for successful work of this GitHub Acti
     # (Required) Pattern in glob format that would be used to list the files.
     source-pattern: "configs/**"
     # (Optional) Data type of the source files. Possible values: json, xml, yaml,
-    # props, lua. Defaults to the type defined by file extension.
+    # props, lua. Defaults to the type defined by file extension. If it is the
+    # same as "to", conversion is skipped and the source files are copied to
+    # "result-path" unchanged.
     from: "xml"
     # (Required) Data type to be converted to. Possible values: json, xml, yaml,
-    # props, lua.
+    # props, lua. If it is the same as "from", conversion is skipped and the
+    # source files are copied to "result-path" unchanged.
     to: "json"
     # (Optional) GitHub token that is used to send requests to GitHub API such
     # as downloading asset. Defaults to the token provided by GitHub Actions environment.
     github-token: "${{ github.token }}"
 ```
+
+> [!NOTE]
+> If `from` and `to` are the same, the action is a no-op pass-through: it does
+> not download yq and copies the source files to `result-path` unchanged. If
+> `from` is omitted, each file whose extension already matches `to` is copied
+> unchanged and the rest are converted.
 
 ## Outputs
 
