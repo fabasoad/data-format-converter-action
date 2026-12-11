@@ -2,8 +2,14 @@
 
 ## What if `from` and `to` are the same?
 
-There will not be error or any exception in this case. Resulting target file
-will be just a copy of the source file in this case.
+There will not be error or any exception in this case. It is a no-op
+pass-through: conversion is skipped, yq is not downloaded or installed, and
+the resulting target file will be just a copy of the source file in the
+`result-path` directory.
+
+If `from` is omitted, the same applies per file: a file whose extension
+already matches `to` (with `.yml` treated as `yaml`) is copied unchanged,
+while files in other formats are converted as usual.
 
 ## I have "API rate limit exceeded" error
 

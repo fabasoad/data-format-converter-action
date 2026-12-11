@@ -14,11 +14,15 @@ inputs:
   from:
     description: |
       Data type of the source files. Possible values: json, xml, yaml, props, lua.
-      Defaults to the type defined by file extension.
+      Defaults to the type defined by file extension. If it is the same as
+      "to", conversion is skipped: the source files are copied to
+      "result-path" unchanged and yq is not downloaded.
     required: false
   to:
     description: |
       Data type to be converted to. Possible values: json, xml, yaml, props, lua.
+      If it is the same as "from", conversion is skipped: the source files
+      are copied to "result-path" unchanged and yq is not downloaded.
     required: true
   github-token:
     description: |
