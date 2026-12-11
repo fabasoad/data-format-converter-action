@@ -1,5 +1,5 @@
 ---
-name: Test source pattern
+name: Test Inputs
 
 on: # yamllint disable-line rule:truthy
   push:
@@ -7,7 +7,7 @@ on: # yamllint disable-line rule:truthy
       - main
   pull_request:
     paths:
-      - .github/workflows/test-source-pattern.yml
+      - .github/workflows/test-inputs.yml
       - src/**
       - tests/**
       - action.yml
@@ -21,6 +21,43 @@ defaults:
     shell: sh
 
 jobs:
+  test-yq-version:
+    name: Test yq version ("${{ matrix.yq-version }}")
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        yq-version: ["v4.54.2", "latest"]
+    steps:
+      - name: Checkout ${{ github.repository }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: "false"
+      - name: Convert
+        uses: ./
+        id: convert
+        with:
+          source-pattern: "tests/expected-yaml.yaml"
+          from: "yaml"
+          to: "json"
+          yq-version: "${{ matrix.yq-version }}"
+      - name: Print resulting json file
+        env:
+          STEP_CONVERT_OUTPUT_RESULT_PATH: "${{ steps.convert.outputs.result-path }}"
+        run: cat "${STEP_CONVERT_OUTPUT_RESULT_PATH}/expected-yaml.json"
+        shell: sh
+      - name: Validate resulting json file
+        env:
+          STEP_CONVERT_OUTPUT_RESULT_PATH: "${{ steps.convert.outputs.result-path }}"
+        run: |
+          expected_file_path="tests/expected-json.json"
+          actual_file_path="${STEP_CONVERT_OUTPUT_RESULT_PATH}/expected-yaml.json"
+          cmp -s "${expected_file_path}" "${actual_file_path}" \
+            || diff --strip-trailing-cr "${expected_file_path}" "${actual_file_path}"
+        shell: sh
   test-source-pattern:
     name: Convert ("${{ matrix.source-pattern }}", "${{ matrix.from }}")
     runs-on: ubuntu-latest
@@ -45,7 +82,7 @@ jobs:
             expected-files-amount: "1"
     steps:
       - name: Checkout ${{ github.repository }}
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: "false"
       - name: Convert
@@ -58,7 +95,7 @@ jobs:
       - name: List resulting files
         env:
           STEP_CONVERT_OUTPUT_RESULT_PATH: "${{ steps.convert.outputs.result-path }}"
-        run: ls -la ${STEP_CONVERT_OUTPUT_RESULT_PATH}
+        run: ls -la "${STEP_CONVERT_OUTPUT_RESULT_PATH}"
       - name: Test action completion
         env:
           CONVERT_OUTPUT_RESULT_PATH: "${{ steps.convert.outputs.result-path }}"

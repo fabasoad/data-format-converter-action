@@ -3,7 +3,7 @@
 [![Stand With Ukraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/badges/StandWithUkraine.svg)](https://stand-with-ukraine.pp.ua)
 ![GitHub release (latest SemVer including pre-releases)](https://img.shields.io/github/v/release/fabasoad/data-format-converter-action?include_prereleases)
 ![functional-tests](https://github.com/fabasoad/data-format-converter-action/actions/workflows/functional-tests.yml/badge.svg)
-![test-source-pattern](https://github.com/fabasoad/data-format-converter-action/actions/workflows/test-source-pattern.yml/badge.svg)
+![test-inputs](https://github.com/fabasoad/data-format-converter-action/actions/workflows/test-inputs.yml/badge.svg)
 ![linting](https://github.com/fabasoad/data-format-converter-action/actions/workflows/linting.yml/badge.svg)
 ![security](https://github.com/fabasoad/data-format-converter-action/actions/workflows/security.yml/badge.svg)
 
@@ -42,6 +42,12 @@ The following tools have to be installed for successful work of this GitHub Acti
     # props, lua. If it is the same as "from", conversion is skipped and the
     # source files are copied to "result-path" unchanged.
     to: "json"
+    # (Optional) Version of mikefarah/yq to use, e.g. "v4.54.3", or "latest"
+    # for the latest release. If yq is already installed on the runner and its
+    # version matches the requested one, it is used as is; otherwise the
+    # requested version is downloaded. For "latest", an already installed yq
+    # is used as is. Defaults to the latest version.
+    yq-version: "v4.54.3"
     # (Optional) GitHub token that is used to send requests to GitHub API such
     # as downloading asset. Defaults to the token provided by GitHub Actions environment.
     github-token: "${{ github.token }}"

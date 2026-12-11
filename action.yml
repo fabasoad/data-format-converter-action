@@ -24,6 +24,15 @@ inputs:
       If it is the same as "from", conversion is skipped: the source files
       are copied to "result-path" unchanged and yq is not downloaded.
     required: true
+  yq-version:
+    description: |
+      Version of mikefarah/yq to use, e.g. "v4.54.3", or "latest" for the
+      latest release. If yq is already installed on the runner and its
+      version matches the requested one, it is used as is; otherwise the
+      requested version is downloaded. For "latest", an already installed
+      yq is used as is.
+    required: false
+    default: "latest"
   github-token:
     description: |
       GitHub token that is used to send requests to GitHub API such as downloading
@@ -44,12 +53,14 @@ runs:
         INPUT_SOURCE_PATTERN: "${{ inputs.source-pattern }}"
         INPUT_FROM: "${{ inputs.from }}"
         INPUT_TO: "${{ inputs.to }}"
+        INPUT_YQ_VERSION: "${{ inputs.yq-version }}"
         INPUT_GITHUB_TOKEN: "${{ inputs.github-token }}"
       run: |
         ${GITHUB_ACTION_PATH}/src/validate-inputs.sh \
           "${INPUT_SOURCE_PATTERN}" \
           "${INPUT_FROM}" \
           "${INPUT_TO}" \
+          "${INPUT_YQ_VERSION}" \
           "${INPUT_GITHUB_TOKEN}"
       shell: sh
 
@@ -59,24 +70,26 @@ runs:
       env:
         INPUT_FROM: "${{ inputs.from }}"
         INPUT_TO: "${{ inputs.to }}"
-      run: ./collect-info.sh "${INPUT_FROM}" "${INPUT_TO}"
+        INPUT_YQ_VERSION: "${{ inputs.yq-version }}"
+      run: ./collect-info.sh "${INPUT_FROM}" "${INPUT_TO}" "${INPUT_YQ_VERSION}"
       shell: sh
       working-directory: ${{ github.action_path }}/src
 
     - name: Define yq binary based on OS
-      if: ${{ inputs.from != inputs.to && steps.info.outputs.yq-installed == 'false' }}
+      if: ${{ inputs.from != inputs.to && steps.info.outputs.use-installed-yq == 'false' }}
       id: define-binary
       run: ./define-yq-binary.sh
       shell: sh
       working-directory: ${{ github.action_path }}/src
 
     - name: Download mikefarah/yq
-      if: ${{ inputs.from != inputs.to && steps.info.outputs.yq-installed == 'false' }}
+      if: ${{ inputs.from != inputs.to && steps.info.outputs.use-installed-yq == 'false' }}
       id: download-binary
       uses: robinraju/release-downloader@28fc21f50d76778e7023361aa1f863e717d3d56f # v1.13
       with:
         repository: "mikefarah/yq"
-        latest: "true"
+        latest: "${{ inputs.yq-version == 'latest' }}"
+        tag: "${{ case(inputs.yq-version == 'latest', '', inputs.yq-version) }}"
         fileName: "${{ steps.define-binary.outputs.name }}"
         out-file-path: "${{ steps.info.outputs.bin-dir }}"
         token: "${{ inputs.github-token }}"
@@ -85,11 +98,11 @@ runs:
       if: ${{ inputs.from != inputs.to }}
       id: install-yq
       env:
-        STEP_INFO_OUTPUT_YQ_INSTALLED: "${{ steps.info.outputs.yq-installed }}"
+        STEP_INFO_OUTPUT_USE_INSTALLED_YQ: "${{ steps.info.outputs.use-installed-yq }}"
         STEP_INFO_OUTPUT_BIN_PATH: "${{ steps.info.outputs.bin-path }}"
         STEP_DEFINE_BINARY_OUTPUT_NAME: "${{ steps.define-binary.outputs.name }}"
       run: |
-        if [ "${STEP_INFO_OUTPUT_YQ_INSTALLED}" = "true" ]; then
+        if [ "${STEP_INFO_OUTPUT_USE_INSTALLED_YQ}" = "true" ]; then
           yq_path="$(which yq)"
         else
           yq_path="${STEP_INFO_OUTPUT_BIN_PATH}/${STEP_DEFINE_BINARY_OUTPUT_NAME}"
