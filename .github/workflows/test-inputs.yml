@@ -47,7 +47,7 @@ jobs:
       - name: Print resulting json file
         env:
           STEP_CONVERT_OUTPUT_RESULT_PATH: "${{ steps.convert.outputs.result-path }}"
-        run: cat ${STEP_CONVERT_OUTPUT_RESULT_PATH}/expected-yaml.json
+        run: cat "${STEP_CONVERT_OUTPUT_RESULT_PATH}/expected-yaml.json"
         shell: sh
       - name: Validate resulting json file
         env:
@@ -95,7 +95,7 @@ jobs:
       - name: List resulting files
         env:
           STEP_CONVERT_OUTPUT_RESULT_PATH: "${{ steps.convert.outputs.result-path }}"
-        run: ls -la ${STEP_CONVERT_OUTPUT_RESULT_PATH}
+        run: ls -la "${STEP_CONVERT_OUTPUT_RESULT_PATH}"
       - name: Test action completion
         env:
           CONVERT_OUTPUT_RESULT_PATH: "${{ steps.convert.outputs.result-path }}"
