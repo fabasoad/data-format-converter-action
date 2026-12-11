@@ -30,7 +30,7 @@ inputs:
       always download the latest release. It is used only when yq is not
       already installed on the runner.
     required: false
-    default: "v4.54.3"
+    default: "latest"
   github-token:
     description: |
       GitHub token that is used to send requests to GitHub API such as downloading
