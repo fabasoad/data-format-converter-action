@@ -39,6 +39,11 @@ The following tools have to be installed for successful work of this GitHub Acti
     # (Required) Data type to be converted to. Possible values: json, xml, yaml,
     # props, lua.
     to: "json"
+    # (Optional) Version of mikefarah/yq to download, e.g. "v4.54.3", or
+    # "latest" to always download the latest release. It is used only when yq
+    # is not already installed on the runner. Defaults to the pinned version
+    # "v4.54.3".
+    yq-version: "v4.54.3"
     # (Optional) GitHub token that is used to send requests to GitHub API such
     # as downloading asset. Defaults to the token provided by GitHub Actions environment.
     github-token: "${{ github.token }}"

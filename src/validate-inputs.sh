@@ -55,17 +55,33 @@ check_if_file_exists() {
   fi
 }
 
+# Validates yq version to be "latest" or a release tag in vX.Y.Z format.
+# Parameters:
+# 1. (Required) Param value that will be validated.
+check_yq_version() {
+  if [ "${1}" != "latest" ]; then
+    if ! printf '%s' "${1}" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+      msg="\"yq-version\" parameter is invalid. Possible values: \"latest\" or"
+      msg="${msg} a mikefarah/yq release tag in vX.Y.Z format, e.g. \"v4.54.3\"."
+      echo "::error title=Invalid parameter::${msg}"
+      exit 1
+    fi
+  fi
+}
+
 main() {
   input_source_pattern="${1}"
   input_from="${2}"
   input_to="${3}"
-  input_github_token="${4}"
+  input_yq_version="${4}"
+  input_github_token="${5}"
 
   check_is_not_empty "source-pattern" "${input_source_pattern}"
   if [ -n "${input_from}" ]; then
     check_enum "from" "${input_from}" "json,xml,yaml,props,lua" "Either leave it empty or select one from the possible options"
   fi
   check_enum "to" "${input_to}" "json,xml,yaml,props,lua"
+  check_yq_version "${input_yq_version}"
   check_is_not_empty "github-token" "${input_github_token}"
 }
 

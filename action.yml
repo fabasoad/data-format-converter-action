@@ -20,6 +20,13 @@ inputs:
     description: |
       Data type to be converted to. Possible values: json, xml, yaml, props, lua.
     required: true
+  yq-version:
+    description: |
+      Version of mikefarah/yq to download, e.g. "v4.54.3", or "latest" to
+      always download the latest release. It is used only when yq is not
+      already installed on the runner.
+    required: false
+    default: "v4.54.3"
   github-token:
     description: |
       GitHub token that is used to send requests to GitHub API such as downloading
@@ -40,12 +47,14 @@ runs:
         INPUT_SOURCE_PATTERN: "${{ inputs.source-pattern }}"
         INPUT_FROM: "${{ inputs.from }}"
         INPUT_TO: "${{ inputs.to }}"
+        INPUT_YQ_VERSION: "${{ inputs.yq-version }}"
         INPUT_GITHUB_TOKEN: "${{ inputs.github-token }}"
       run: |
         ${GITHUB_ACTION_PATH}/src/validate-inputs.sh \
           "${INPUT_SOURCE_PATTERN}" \
           "${INPUT_FROM}" \
           "${INPUT_TO}" \
+          "${INPUT_YQ_VERSION}" \
           "${INPUT_GITHUB_TOKEN}"
       shell: sh
 
@@ -72,7 +81,8 @@ runs:
       uses: robinraju/release-downloader@28fc21f50d76778e7023361aa1f863e717d3d56f # v1.13
       with:
         repository: "mikefarah/yq"
-        latest: "true"
+        latest: "${{ inputs.yq-version == 'latest' }}"
+        tag: "${{ case(inputs.yq-version == 'latest', '', inputs.yq-version) }}"
         fileName: "${{ steps.define-binary.outputs.name }}"
         out-file-path: "${{ steps.info.outputs.bin-dir }}"
         token: "${{ inputs.github-token }}"
